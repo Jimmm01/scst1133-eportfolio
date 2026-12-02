@@ -327,13 +327,33 @@ const site = {
       reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" }
     },
     {
-      id: "video", category: "Data Engineering Lifecycle Video", title: "Data Engineering Lifecycle Video",
-      hint: "Add the video link, storyboard or slides, and explain your lifecycle decisions.",
-      description: "", topics: [9], clo: [2], role: "",
-      semester: "Semester 1, 2026/2027", date: "", evidence: [      type: "link",
+{
+  id: "video",
+  category: "Data Engineering Lifecycle Video",
+  title: "Data Engineering Lifecycle Video",
+  hint: "Add the video link, storyboard or slides, and explain your lifecycle decisions.",
+  description: "",
+  topics: [9],
+  clo: [2],
+  role: "",
+  semester: "Semester 1, 2026/2027",
+  date: "",
+  evidence: [
+    {
+      type: "link",
       label: "Data Engineering Lifecycle Video",
-      url: "https://youtu.be/3MiZSAVTChw?si=SY5e_NqEOhXCxO7Q"],
-      reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" }
+      url: "https://youtu.be/3MiZSAVTChw?si=SY5e_NqEOhXCxO7Q"
+    }
+  ],
+  reflection: {
+    created: "",
+    learned: "",
+    challenge: "",
+    solved: "",
+    clo: "",
+    improve: ""
+  }
+}
     },
     {
       id: "acquisition", category: "Data Acquisition", title: "Data Acquisition",
