@@ -415,3 +415,5 @@ const site = {
   }
 
 };
+
+{ type: "link", label: "The Data Engineering Lifecycle (YouTube)", url: "https://youtu.be/3MiZSAVTChw?si=SY5e_NqEOhXCxO7Q" }
