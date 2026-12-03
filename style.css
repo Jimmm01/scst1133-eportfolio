@@ -354,3 +354,26 @@ html[data-theme="dark"] .flash.flash.flash { animation-name: flash-dark; }
 /* The official logo is never recoloured: in dark mode it sits on a light plate */
 html[data-theme="dark"] .logo-row { display: block; width: fit-content; padding: 10px 14px; margin-bottom: 20px; background: #F6F3EE; border-radius: 6px; }
 html[data-theme="dark"] .logo-fallback { color: #5C6070; }
+
+
+/* =====================================================================
+   GitHub and LinkedIn buttons (home section)
+   ===================================================================== */
+.social { display: flex; gap: 8px; }
+.social-btn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 22px;
+  font: 700 .85rem Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; line-height: 1;
+  color: #fff; text-decoration: none; border: 1px solid transparent; border-radius: 3px;
+  transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+}
+.social-btn svg { width: 20px; height: 20px; flex: none; fill: currentColor; }
+.social-btn.github   { background: #24292F; }
+.social-btn.linkedin { background: #0A66C2; }
+.social-btn:hover { transform: translateY(-2px); filter: brightness(1.15); box-shadow: 0 6px 16px rgba(27, 31, 42, .18); }
+.social-btn:active { transform: none; }
+html[data-theme="dark"] .social-btn.github { border-color: #3A4152; }          /* keeps the dark button visible on the dark page */
+html[data-theme="dark"] .social-btn:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, .5); }
+@media (max-width: 480px) {
+  .social { width: 100%; }
+  .social-btn { flex: 1; justify-content: center; gap: 8px; padding: 0 10px; font-size: .8rem; letter-spacing: .1em; }
+}
