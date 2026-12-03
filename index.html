@@ -7,15 +7,62 @@
   <meta name="description" content="SCST1133 Data Engineering Ecosystem e-portfolio of Irfan Hazim, Universiti Teknologi Malaysia.">
   <meta name="theme-color" content="#F6F3EE">
   <script>
-    /* Restore the saved theme before the page is drawn. Light is the default. */
-    try { if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
+    /* THEME + SAFETY NET.
+       The theme toggle lives here, not in script.js, so it keeps working even if
+       script.js or data.js are out of date or fail. Light is the default. */
+    (function () {
+      var KEY = "theme", root = document.documentElement;
+
+      function saved() {
+        try { return localStorage.getItem(KEY) === "dark" ? "dark" : "light"; } catch (e) { return "light"; }
+      }
+      function apply(mode, persist) {
+        root.setAttribute("data-theme", mode);
+        var btn = document.getElementById("theme-toggle");
+        var label = "Switch to " + (mode === "dark" ? "light" : "dark") + " mode";
+        if (btn) { btn.setAttribute("aria-label", label); btn.setAttribute("title", label); }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", mode === "dark" ? "#0F1420" : "#F6F3EE");
+        if (persist) { try { localStorage.setItem(KEY, mode); } catch (e) { /* storage blocked: still works for this visit */ } }
+      }
+
+      apply(saved(), false);                       // before the page is drawn, so there is no light flash
+      document.addEventListener("DOMContentLoaded", function () { apply(root.getAttribute("data-theme"), false); });
+
+      // One listener on the whole page (capture phase), so the button works as soon as it exists
+      // and is toggled exactly once per click, even if another script also listens to it.
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest || !e.target.closest("#theme-toggle")) return;
+        e.stopPropagation();
+        apply(root.getAttribute("data-theme") === "dark" ? "light" : "dark", true);
+      }, true);
+
+      // Safety net: if the page's content did not build, say so on screen instead of failing silently.
+      var problems = [];
+      window.addEventListener("error", function (e) {
+        problems.push((e.filename || "").split("?")[0].split("/").pop() + " line " + e.lineno + ": " + e.message);
+      });
+      window.addEventListener("load", function () {
+        if (!document.querySelector("#work .stub, #reflections .stub, #summary .stub, #sources .stub")) return;
+        var box = document.createElement("div");
+        box.setAttribute("role", "alert");
+        box.title = "Click to dismiss";
+        box.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;z-index:50;padding:14px 18px;background:#fff;color:#1B1F2A;border:2px solid #B5654A;border-radius:6px;font:14px/1.5 Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.2);cursor:pointer";
+        box.textContent = "Part of this page did not load. script.js or data.js on the server is probably out of date, or one of them has an error."
+          + (problems.length ? " Details: " + problems.join(" | ") : " Open the browser console for details.");
+        box.onclick = function () { box.remove(); };
+        document.body.appendChild(box);
+      });
+    })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261203">
 </head>
 <body>
+
+  <!-- When you upload new style.css, data.js or script.js, change the ?v= number on their links at the bottom/top of this file. -->
 
   <!-- NAVIGATION: one link for each required section (A to F) -->
   <header class="topbar">
@@ -103,7 +150,7 @@
     </div>
   </footer>
 
-  <script src="data.js"></script>
-  <script src="script.js"></script>
+  <script src="data.js?v=20261203"></script>
+  <script src="script.js?v=20261203"></script>
 </body>
 </html>
