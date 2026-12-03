@@ -293,3 +293,64 @@ details.refl.closing summary::after { transform: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .reveal { opacity: 1; }
 }
+
+
+/* =====================================================================
+   Light / dark theme
+   Light mode is the original design and is not changed. Dark mode only
+   swaps the colour variables and fixes the few hard-coded colours.
+   ===================================================================== */
+
+/* ----- Toggle button (top bar) ----- */
+.topbar-in #menu { margin-left: auto; }
+.theme-btn { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-left: 24px; padding: 0; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; transition: border-color .2s ease, color .2s ease; }
+.theme-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+.theme-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn .icon-moon { display: none; }
+html[data-theme="dark"] .theme-btn .icon-sun { display: none; }
+html[data-theme="dark"] .theme-btn .icon-moon { display: block; }
+@media (max-width: 860px) {
+  .menu-btn { margin-left: auto; }
+  .theme-btn { width: 43px; height: 43px; margin-left: 8px; }
+}
+
+/* ----- Dark colours ----- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0F1420;   /* deep navy background */
+  --ink: #E8EAF0;     /* soft white text */
+  --indigo: #9AA6FF;  /* the same indigo, lightened so links and lines stay readable */
+  --muted: #A3A9BA;   /* secondary text */
+  --line: #2B3348;    /* borders and dividers */
+  --fill: #3747C8;    /* filled indigo shapes (buttons, programme tile, passed dots) */
+}
+
+/* Filled indigo shapes keep a deep indigo with light text */
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] .t-programme,
+html[data-theme="dark"] .filters button[aria-pressed="true"],
+html[data-theme="dark"] .step.passed .dot { background: var(--fill); border-color: var(--fill); color: #F6F3EE; }
+html[data-theme="dark"] .btn:hover { background: #4B5BD6; }
+
+/* Cards get a very light surface so they separate from the background */
+html[data-theme="dark"] .tile:not(.t-programme),
+html[data-theme="dark"] .card,
+html[data-theme="dark"] details.refl { background: rgba(255, 255, 255, .03); }
+
+/* Hard-coded colours from the light theme */
+html[data-theme="dark"] .frame { background: rgba(255, 255, 255, .04); }
+html[data-theme="dark"] .photo { color: var(--muted); }
+html[data-theme="dark"] .hero::before { background-image: radial-gradient(circle, rgba(154, 166, 255, .18) 1px, transparent 1.5px); }
+html[data-theme="dark"] .topbar.scrolled { box-shadow: 0 2px 14px rgba(0, 0, 0, .4); }
+html[data-theme="dark"] .map tbody tr:hover { background: rgba(154, 166, 255, .08); }
+html[data-theme="dark"] details.refl summary:hover { background: rgba(154, 166, 255, .07); }
+html[data-theme="dark"] .card:hover,
+html[data-theme="dark"] .clo-card:hover { box-shadow: 0 10px 28px rgba(0, 0, 0, .45); }
+html[data-theme="dark"] .sum-grid .tile:hover,
+html[data-theme="dark"] .src-grid .tile:hover { border-color: rgba(154, 166, 255, .5); }
+@keyframes flash-dark { from { box-shadow: 0 0 0 4px rgba(154, 166, 255, .45); } to { box-shadow: 0 0 0 4px rgba(154, 166, 255, 0); } }
+html[data-theme="dark"] .flash.flash.flash { animation-name: flash-dark; }
+
+/* The official logo is never recoloured: in dark mode it sits on a light plate */
+html[data-theme="dark"] .logo-row { display: block; width: fit-content; padding: 10px 14px; margin-bottom: 20px; background: #F6F3EE; border-radius: 6px; }
+html[data-theme="dark"] .logo-fallback { color: #5C6070; }
