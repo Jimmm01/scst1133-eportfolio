@@ -373,3 +373,35 @@ window.addEventListener("hashchange", () => {
     setTimeout(() => el.classList.remove("flash"), 1600);
   }
 });
+
+
+/* =====================================================================
+   Light / dark theme toggle
+   Light is the default. The choice is saved in localStorage and restored
+   on the next visit (index.html restores it before the page is drawn).
+   Colours come from CSS variables, so every generated card, table and
+   timeline follows the theme automatically.
+   ===================================================================== */
+const THEME_KEY = "theme";
+const themeToggle = document.getElementById("theme-toggle");
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+function applyTheme(mode, save) {
+  document.documentElement.setAttribute("data-theme", mode);
+  const label = "Switch to " + (mode === "dark" ? "light" : "dark") + " mode";
+  themeToggle.setAttribute("aria-label", label);
+  themeToggle.setAttribute("title", label);
+  if (themeColorMeta) themeColorMeta.setAttribute("content", mode === "dark" ? "#0F1420" : "#F6F3EE");
+  if (save) {
+    try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* storage blocked: the theme still works for this visit */ }
+  }
+}
+
+let savedTheme = "light";
+try { if (localStorage.getItem(THEME_KEY) === "dark") savedTheme = "dark"; } catch (e) { /* use the default */ }
+applyTheme(savedTheme, false);
+
+themeToggle.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next, true);
+});
