@@ -1,5 +1,3 @@
-
-
 /* script.js - builds the page from data.js and handles the menu.
    You normally do not need to edit this file. */
 
@@ -263,3 +261,115 @@ srcWrap.insertAdjacentHTML("beforeend", `
     </article>`).join("")}
   </div>
 `);
+
+
+/* =====================================================================
+   Animation enhancements: scroll reveal, timeline, reflections, navigation.
+   All of this is skipped when the visitor prefers reduced motion.
+   ===================================================================== */
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canAnimate = !reduceMotion && "IntersectionObserver" in window;
+const topbar = document.querySelector(".topbar");
+const timelineEl = document.getElementById("journey-timeline");
+const stepEls = timelineEl.querySelectorAll(".step");
+
+// ----- Scroll reveal: elements fade up once as they enter the screen -----
+const revealObserver = canAnimate
+  ? new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" })
+  : null;
+
+function watch(list) {
+  if (!revealObserver) return;
+  list.forEach((el) => {
+    const position = Array.prototype.indexOf.call(el.parentElement.children, el);
+    el.style.setProperty("--d", Math.min(position, 5) * 70 + "ms"); // small stagger inside grids and lists
+    el.classList.add("reveal");
+    revealObserver.observe(el);
+  });
+}
+
+if (canAnimate) document.documentElement.classList.add("js");
+watch(document.querySelectorAll(
+  ".section h2, .section .intro, .clo-key, .table-scroll, .filters, .tile, .card, .step, details.refl, .format, h3.sub"
+));
+
+// Cards redrawn by a filter fade in again
+const drawCards = setFilter;
+setFilter = function (cat) {
+  drawCards(cat);
+  watch(cardsEl.querySelectorAll(".card"));
+};
+
+// ----- Learning journey: the line fills and dots light up as you scroll -----
+// ----- Top bar: a soft shadow once the page has moved -----
+let ticking = false;
+function onScroll() {
+  topbar.classList.toggle("scrolled", window.scrollY > 8);
+  if (reduceMotion) return;
+  const mark = window.innerHeight * 0.6;
+  const rect = timelineEl.getBoundingClientRect();
+  timelineEl.style.setProperty("--p", Math.min(1, Math.max(0, (mark - rect.top) / rect.height)).toFixed(3));
+  stepEls.forEach((step) => step.classList.toggle("passed", step.getBoundingClientRect().top < mark));
+}
+if (reduceMotion) {
+  timelineEl.style.setProperty("--p", 1);
+  stepEls.forEach((step) => step.classList.add("passed"));
+}
+window.addEventListener("scroll", () => {
+  if (!ticking) {
+    ticking = true;
+    requestAnimationFrame(() => { onScroll(); ticking = false; });
+  }
+}, { passive: true });
+window.addEventListener("resize", onScroll);
+onScroll();
+
+// ----- Reflections: smooth open and close -----
+if (!reduceMotion && typeof Element !== "undefined" && "animate" in Element.prototype) {
+  document.querySelectorAll("details.refl").forEach((d) => {
+    const body = d.querySelector(".refl-body");
+    let current = null;
+
+    d.querySelector("summary").addEventListener("click", (e) => {
+      e.preventDefault();
+      const wasClosing = d.classList.contains("closing");
+      if (current) { current.cancel(); current = null; d.classList.remove("closing"); }
+      const opening = wasClosing || !d.open;
+      if (opening) d.open = true; else d.classList.add("closing");
+
+      const pad = getComputedStyle(body).paddingBottom;
+      const full = body.offsetHeight;
+      body.style.overflow = "hidden";
+      const anim = body.animate({
+        height: opening ? ["0px", full + "px"] : [full + "px", "0px"],
+        paddingBottom: opening ? ["0px", pad] : [pad, "0px"],
+        opacity: opening ? [0, 1] : [1, 0]
+      }, { duration: 280, easing: "ease" });
+      current = anim;
+      anim.onfinish = () => {
+        if (current !== anim) return;
+        body.style.overflow = "";
+        if (!opening) { d.open = false; d.classList.remove("closing"); }
+        current = null;
+      };
+    });
+  });
+}
+
+// ----- Links between areas: the target briefly highlights so you can see where you landed -----
+window.addEventListener("hashchange", () => {
+  const el = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  if (el && /^(artifact|reflection|clo-card)-/.test(el.id)) {
+    el.classList.remove("flash");
+    void el.offsetWidth;
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 1600);
+  }
+});
