@@ -126,6 +126,12 @@ const site = {
      date: "",
      evidence: [
        {
+          type: "image",
+          label: "Data Engineering Lifecycle Video Cover",
+          url: "assets/images/CoverVideo.jpg",
+          alt: "Cover image for my Data Engineering Lifecycle Video"
+       },
+       {
          type: "link",
          label: "Data Engineering Lifecycle Video",
          url: "https://youtu.be/3MiZSAVTChw?si=SY5e_NqEOhXCxO7Q"
