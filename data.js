@@ -25,7 +25,7 @@ const site = {
       "SPM 2024: 9As",
       "Kolej Matrikulasi Selangor, Physical Science Module: CGPA 4.00, Gen 4.00 Appreciation Award",
       "MATEX Olympiad Bronze Medal (2023) and school academic awards",
-      "STEM Club President, Student Representative Committee Secretary, school basketball captain"
+      "STEM Club President, Student Representative Committee Secretary"
     ]
   },
 
