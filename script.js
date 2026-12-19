@@ -105,20 +105,56 @@ workWrap.insertAdjacentHTML("beforeend", `
 const cardsEl = document.getElementById("artifact-cards");
 const filterBtns = document.querySelectorAll("#artifact-filters button");
 
-// Evidence helpers: pictures and videos sit in a fixed 16:9 frame, so a missing file never breaks the layout
-const isMedia = (e) => e.type === "image" || e.type === "video";
-const docs = (a) => a.evidence.filter((e) => !isMedia(e));
+// Small shared helpers
+const has = (v) => v !== undefined && v !== null && String(v).trim() !== "";
+const hasReflection = (r) => !!r && Object.values(r).some(has);
+function reflectionParts(a) {
+  if ((a.sessions || []).length) {
+    const parts = a.sessions.map((s, i) => ({ heading: s.title || "Session " + (i + 1), reflection: s.reflection || {} }));
+    if (hasReflection(a.reflection)) parts.push({ heading: "Overall reflection", reflection: a.reflection });
+    return parts;
+  }
+  return [{ heading: "", reflection: a.reflection || {} }];
+}
+
+// Evidence helpers. Pictures and videos sit in a fixed 16:9 frame, so a missing file never breaks the layout.
+// An entry may use url / src / path / file, any capital letters in "type", or no type at all
+// (then the file ending decides). A leading "/" is removed, because this site lives in a sub-folder.
+const evUrl = (e) => String(e.url || e.src || e.path || e.file || "").trim().replace(/^\.?\/(?!\/)/, "");
+const evType = (e) => {
+  const t = String(e.type || "").trim().toLowerCase();
+  if (["image", "img", "photo", "picture"].includes(t)) return "image";
+  if (t === "video") return "video";
+  if (!t && /\.(jpe?g|png|gif|webp|svg|avif)(\?.*)?$/i.test(evUrl(e))) return "image";
+  if (!t && /\.(mp4|webm|ogg)(\?.*)?$/i.test(evUrl(e))) return "video";
+  return t || "link";
+};
+const isMedia = (e) => evType(e) === "image" || evType(e) === "video";
+const docs = (a) => (a.evidence || []).filter((e) => !isMedia(e));
+function hasEvidence(a) {
+  return (a.evidence || []).length > 0 || (a.sessions || []).some((s) => (s.evidence || []).length > 0);
+}
 const frame = (inner, cls = "") => `<div class="frame ${cls}">${inner}</div>`;
 
+function mediaGrid(items) {
+  return `<div class="media">${items.map((e) => {
+    const url = evUrl(e);
+    return `
+    <figure>${frame(evType(e) === "image"
+      ? `<img src="${url}" alt="${e.alt || e.label || ""}" loading="lazy" data-src="${url}" onerror="var f=this.parentNode;f.classList.add('empty');f.textContent='Image not found: '+this.getAttribute('data-src')+'. Check the folder, file name and capital letters.'">`
+      : `<video src="${url}" controls preload="none"></video>`)}
+      ${e.label ? `<figcaption>${e.label}</figcaption>` : ""}
+    </figure>`;
+  }).join("")}</div>`;
+}
+
+function docList(items) {
+  return `<ul class="doc-list">${items.map((e) => `<li><a href="${evUrl(e)}" target="_blank" rel="noopener">${e.label || evUrl(e)}</a>${e.type ? ` <span class="kind">${e.type}</span>` : ""}</li>`).join("")}</ul>`;
+}
+
 function mediaBlock(a) {
-  const items = a.evidence.filter(isMedia);
-  if (!items.length) return frame("<span>Image or video evidence to add</span>", "empty");
-  return `<div class="media">${items.map((e) => `
-    <figure>${frame(e.type === "image"
-      ? `<img src="${e.url}" alt="${e.alt || e.label}" loading="lazy" onerror="this.parentNode.classList.add('empty');this.parentNode.innerHTML='<span>Image not found. Check the file name in data.js.</span>'">`
-      : `<video src="${e.url}" controls preload="none"></video>`)}
-      <figcaption>${e.label}</figcaption>
-    </figure>`).join("")}</div>`;
+  const items = (a.evidence || []).filter(isMedia);
+  return items.length ? mediaGrid(items) : frame("<span>Image or video evidence to add</span>", "empty");
 }
 
 function setFilter(cat) {
@@ -128,19 +164,23 @@ function setFilter(cat) {
     .map((a) => `
       <article class="card" id="artifact-${a.id}">
         <p class="cat">${a.category}</p>
-        <h3>${a.title}</h3>
+        <h3><a class="open" href="#work/${encodeURIComponent(a.id)}">${a.title}</a></h3>
         ${mediaBlock(a)}
         ${a.description ? `<p>${a.description}</p>` : placeholder("Description to add. " + a.hint)}
         <dl>
+          ${(a.sessions || []).length ? `<div><dt>Sessions</dt><dd>${a.sessions.length} sessions</dd></div>` : ""}
           <div><dt>Course topic</dt><dd>${a.topics.length ? "Topic " + a.topics.join(", ") : "To add"}</dd></div>
           <div><dt>CLO alignment</dt><dd>${cloChips(a.clo)}</dd></div>
           <div><dt>My role or contribution</dt><dd>${a.role || placeholder("Describe what you did yourself, and whether the work was individual or group.")}</dd></div>
           <div><dt>Semester</dt><dd>${a.semester}${a.date ? ", " + a.date : ""}</dd></div>
           <div><dt>Documents and links</dt><dd>${docs(a).length
-            ? `<ul>${docs(a).map((e) => `<li><a href="${e.url}" target="_blank" rel="noopener">${e.label}</a>${e.type ? ` <span class="kind">${e.type}</span>` : ""}</li>`).join("")}</ul>`
+            ? `<ul>${docs(a).map((e) => `<li><a href="${evUrl(e)}" target="_blank" rel="noopener">${e.label || evUrl(e)}</a>${e.type ? ` <span class="kind">${e.type}</span>` : ""}</li>`).join("")}</ul>`
             : placeholder("Documents or links to add: PDF, slides or an external link.")}</dd></div>
         </dl>
-        <a class="read" href="#reflection-${a.id}">Read my reflection</a>
+        <div class="card-foot">
+          <span class="more" aria-hidden="true">View details</span>
+          <a class="read" href="#reflection-${a.id}">Read my reflection</a>
+        </div>
       </article>`).join("");
 }
 
@@ -162,7 +202,8 @@ reflWrap.querySelector(".stub").remove();
 reflWrap.insertAdjacentHTML("beforeend", `
   <p class="intro">One reflection for each artifact: what I did and learned, the challenges and how I handled them, the link to the learning outcomes, and what I would improve.</p>
   <div class="reflections">${site.artifacts.map((a) => {
-    const written = Object.values(a.reflection).some(Boolean);
+    const parts = reflectionParts(a);
+    const written = parts.some((x) => hasReflection(x.reflection));
     return `
     <details class="refl" id="reflection-${a.id}">
       <summary>${a.title}
@@ -170,10 +211,12 @@ reflWrap.insertAdjacentHTML("beforeend", `
         <span class="status">${written ? "Written" : "Not written yet"}</span>
       </summary>
       <div class="refl-body">
-        ${questions.map(([key, q]) => `
-          <div><h4>${q}</h4>${a.reflection[key]
-            ? `<p>${a.reflection[key]}</p>`
-            : placeholder("Write your answer in your own words in data.js.")}</div>`).join("")}
+        ${parts.map((part) => `
+          ${part.heading ? `<h3 class="part-head">${part.heading}</h3>` : ""}
+          ${questions.map(([key, q]) => `
+            <div><h4>${q}</h4>${has(part.reflection[key])
+              ? `<p>${part.reflection[key]}</p>`
+              : placeholder("Write your answer in your own words in data.js.")}</div>`).join("")}`).join("")}
         <a class="back" href="#artifact-${a.id}">Back to the artifact</a>
       </div>
     </details>`;
@@ -215,7 +258,7 @@ sumWrap.querySelector(".stub").remove();
 const cloCard = (c) => {
   const topics = site.journey.filter((t) => t.clo === c.n).map((t) => t.topic);
   const works = site.artifacts.filter((a) => a.clo.includes(c.n));
-  const withEvidence = works.filter((a) => a.evidence.length).length;
+  const withEvidence = works.filter(hasEvidence).length;
   return `
     <article class="tile clo-card" id="clo-card-${c.n}">
       <p class="clo-no">CLO${c.n}</p>
@@ -376,32 +419,112 @@ window.addEventListener("hashchange", () => {
 
 
 /* =====================================================================
-   Light / dark theme toggle
-   Light is the default. The choice is saved in localStorage and restored
-   on the next visit (index.html restores it before the page is drawn).
-   Colours come from CSS variables, so every generated card, table and
-   timeline follows the theme automatically.
+   Artifact detail views: one reusable view for every artifact in data.js.
+   The address of a view is  #work/<artifact id>  (for example #work/video).
+   Browser back and forward, direct links and the saved scroll position all work.
    ===================================================================== */
-const THEME_KEY = "theme";
-const themeToggle = document.getElementById("theme-toggle");
-const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+const section = (title, body) => (body ? `<section class="detail-section"><h4>${title}</h4>${body}</section>` : "");
+const qaList = (r) => `<dl class="qa-list">${questions.filter(([k]) => has(r[k])).map(([k, q]) => `<dt>${q}</dt><dd>${r[k]}</dd>`).join("")}</dl>`;
+const evidenceHTML = (list) => {
+  const media = list.filter(isMedia), other = list.filter((e) => !isMedia(e));
+  return (media.length ? mediaGrid(media) : "") + (other.length ? docList(other) : "");
+};
 
-function applyTheme(mode, save) {
-  document.documentElement.setAttribute("data-theme", mode);
-  const label = "Switch to " + (mode === "dark" ? "light" : "dark") + " mode";
-  themeToggle.setAttribute("aria-label", label);
-  themeToggle.setAttribute("title", label);
-  if (themeColorMeta) themeColorMeta.setAttribute("content", mode === "dark" ? "#0F1420" : "#F6F3EE");
-  if (save) {
-    try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* storage blocked: the theme still works for this visit */ }
-  }
+function sessionHTML(s, i) {
+  const who = [s.speaker, s.organisation].filter(has).join(", ");
+  return `
+    <section class="session">
+      <p class="session-no">Session ${i + 1}</p>
+      <h5>${has(s.title) ? s.title : "Session " + (i + 1)}</h5>
+      ${who || has(s.date) ? `<p class="session-meta">${who ? `<span>${who}</span>` : ""}${has(s.date) ? `<span>${s.date}</span>` : ""}</p>` : ""}
+      ${has(s.summary) ? `<p>${s.summary}</p>` : ""}
+      ${(s.points || []).length ? `<ul class="points">${s.points.map((p) => `<li>${p}</li>`).join("")}</ul>` : ""}
+      ${evidenceHTML(s.evidence || [])}
+      ${hasReflection(s.reflection) ? `<p class="qa-title">My reflection on this session</p>${qaList(s.reflection)}` : ""}
+    </section>`;
 }
 
-let savedTheme = "light";
-try { if (localStorage.getItem(THEME_KEY) === "dark") savedTheme = "dark"; } catch (e) { /* use the default */ }
-applyTheme(savedTheme, false);
+function detailHTML(a) {
+  const topics = (a.topics || []).map((n) => site.journey.find((t) => t.topic === n)).filter(Boolean);
+  const outcomes = (a.clo || []).map((n) => site.summary.clo.find((c) => c.n === n)).filter(Boolean);
+  const sessions = a.sessions || [];
+  const meta = [a.semester, a.date].filter(has).map((x) => `<span>${x}</span>`).join("")
+    + (a.clo || []).map((n) => `<span class="clo">CLO${n}</span>`).join("");
+  const body = [
+    section("About this artifact", has(a.description) ? `<p>${a.description}</p>` : ""),
+    section("Background", has(a.background) ? `<p>${a.background}</p>` : ""),
+    section("My role and contribution", has(a.role) ? `<p>${a.role}</p>` : ""),
+    section("Related Learning Journey topics", topics.length
+      ? `<ul class="topic-list">${topics.map((t) => `<li><b>Topic ${t.topic}</b> ${t.title} <span class="clo">CLO${t.clo}</span></li>`).join("")}</ul>` : ""),
+    section("Course learning outcomes", outcomes.length
+      ? `<ul class="topic-list">${outcomes.map((c) => `<li><b>CLO${c.n} ${c.label}</b> ${c.statement}</li>`).join("")}</ul>` : ""),
+    section("Evidence", evidenceHTML(a.evidence || [])),
+    sessions.length ? `<section class="detail-section"><h4>Sessions (${sessions.length})</h4>${sessions.map(sessionHTML).join("")}</section>` : "",
+    section(sessions.length ? "Overall reflection" : "My reflection", hasReflection(a.reflection) ? qaList(a.reflection) : "")
+  ].join("");
+  return `
+    <a class="detail-back" href="#work">Back to Selected work</a>
+    <p class="cat">${a.category}</p>
+    <h3 class="detail-title" tabindex="-1">${a.title}</h3>
+    <div class="detail-meta">${meta}</div>
+    ${body || `<p class="ph">Details for this artifact are still being added.</p>`}
+    <a class="detail-back" href="#work">Back to Selected work</a>`;
+}
 
-themeToggle.addEventListener("click", () => {
-  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-  applyTheme(next, true);
+// ----- Showing and hiding the view -----
+const listParts = [".intro", ".table-scroll", ".filters", ".cards"].map((sel) => workWrap.querySelector(sel));
+workWrap.insertAdjacentHTML("beforeend", `<div class="work-detail" id="work-detail" hidden></div>`);
+const detailEl = document.getElementById("work-detail");
+if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // this page restores its own position
+
+let openId = null, listY = null, enteredFromList = false, initialRoute = true;
+const jumpTo = (y) => window.scrollTo({ top: y, behavior: "instant" });
+const wrapTop = () => workWrap.getBoundingClientRect().top + window.scrollY - 88;
+
+function openDetail(a) {
+  if (openId === null) {
+    listY = initialRoute ? null : window.scrollY;      // remember where the list was
+    enteredFromList = !initialRoute;
+  }
+  openId = a.id;
+  detailEl.innerHTML = detailHTML(a);
+  listParts.forEach((el) => { el.hidden = true; });
+  detailEl.hidden = false;
+  detailEl.classList.remove("enter"); void detailEl.offsetWidth; detailEl.classList.add("enter");
+  jumpTo(wrapTop());
+  detailEl.querySelector(".detail-title").focus({ preventScroll: true });
+}
+
+function closeDetail() {
+  const leaving = openId;
+  openId = null;
+  detailEl.hidden = true;
+  detailEl.innerHTML = "";
+  listParts.forEach((el) => { el.hidden = false; el.classList.remove("back-in"); void el.offsetWidth; el.classList.add("back-in"); });
+  const hash = location.hash;
+  if (hash === "" || hash === "#work") {
+    jumpTo(listY !== null ? listY : wrapTop());          // back to exactly where the list was
+  } else {
+    const target = document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView({ behavior: "instant" });   // a menu or link was used: go where it points
+  }
+  const card = leaving && document.getElementById("artifact-" + leaving);
+  if (card && card.querySelector(".open")) card.querySelector(".open").focus({ preventScroll: true });
+}
+
+function route() {
+  const m = location.hash.match(/^#work\/([^/]+)$/);
+  const id = m ? decodeURIComponent(m[1]) : null;
+  const a = id && site.artifacts.find((x) => x.id === id);
+  if (a) openDetail(a);
+  else if (openId !== null) closeDetail();
+}
+window.addEventListener("hashchange", route);
+route();                 // handles a direct link such as ...#work/video
+initialRoute = false;
+
+// Back button: when the view was opened from the list, go back one step in the browser history
+document.addEventListener("click", (e) => {
+  const back = e.target.closest && e.target.closest(".detail-back");
+  if (back && enteredFromList) { e.preventDefault(); history.back(); }
 });
