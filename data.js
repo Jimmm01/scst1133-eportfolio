@@ -115,7 +115,14 @@ const site = {
       id: "talk", category: "Industry Talk", title: "Industry Talk",
       hint: "Add a poster, notes or report, the key lessons, and how they connect to data engineering practice.",
       description: "", topics: [7, 11], clo: [2, 3], role: "",
-      semester: "Semester 1, 2026/2027", date: "", evidence: [],
+      semester: "Semester 1, 2026/2027", date: "", evidence: [
+       {
+          type: "image",
+          label: "Data Engineering Lifecycle Video Cover",
+          url: "assets/images/industry-talks-combined-v2.png",
+          alt: "Industry Talk Posters"
+       },
+      ],
       reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" },
       sessions: [
         {
