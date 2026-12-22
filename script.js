@@ -612,7 +612,11 @@ const hurry = () => {
   if (!cover.getAnimations) return;
   cover.getAnimations({ subtree: true })
     .filter((a) => a.timeline === document.timeline)       // not the scroll-linked fade
-    .forEach((a) => a.updatePlaybackRate(8));
+    .forEach((a) => {
+      const { delay, iterations } = a.effect.getTiming();
+      if (iterations !== Infinity) a.updatePlaybackRate(8);
+      else a.currentTime = Math.max(a.currentTime, delay);  // the looping bubble: skip its wait, keep its speed
+    });
 };
 const hurryOn = ["wheel", "touchstart", "pointerdown", "keydown"];
 hurryOn.forEach((type) => window.addEventListener(type, hurry, { capture: true, passive: true }));
