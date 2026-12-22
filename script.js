@@ -602,21 +602,22 @@ document.addEventListener("click", (e) => {
 
 
 /* =====================================================================
-   Cover opening: the animation itself is in style.css. The first scroll, click, touch
-   or key press hurries it to its end, so a visitor never has to wait for it.
+   Cover opening: the animation itself is in style.css. Links work the whole time. When a visitor
+   scrolls on or uses the keyboard before it has finished, the rest of it speeds up.
    ===================================================================== */
-const hurry = () => {
-  hurryOn.forEach((type) => window.removeEventListener(type, hurry, true));
+const hurry = (e) => {
+  if (e.type === "scroll" && window.scrollY < 80) return;   // ignore tiny movements
+  window.removeEventListener("scroll", hurry);
+  window.removeEventListener("keydown", hurry);
   const cover = document.querySelector(".cover");
-  document.documentElement.classList.remove("cover-wait");
   if (!cover.getAnimations) return;
   cover.getAnimations({ subtree: true })
     .filter((a) => a.timeline === document.timeline)       // not the scroll-linked fade
     .forEach((a) => {
       const { delay, iterations } = a.effect.getTiming();
-      if (iterations !== Infinity) a.updatePlaybackRate(8);
+      if (iterations !== Infinity) a.updatePlaybackRate(6);
       else a.currentTime = Math.max(a.currentTime, delay);  // the looping bubble: skip its wait, keep its speed
     });
 };
-const hurryOn = ["wheel", "touchstart", "pointerdown", "keydown"];
-hurryOn.forEach((type) => window.addEventListener(type, hurry, { capture: true, passive: true }));
+window.addEventListener("scroll", hurry, { passive: true });
+window.addEventListener("keydown", hurry);
