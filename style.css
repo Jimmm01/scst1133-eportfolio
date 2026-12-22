@@ -56,9 +56,9 @@ h3 { font-size: 1.05rem; }
   min-height: min(100svh - var(--nav-h), 900px, 112vw); padding-top: 28px;
 }
 
-/* Faint construction lines that follow the layout */
-.cover-grid { position: absolute; inset: 72px 32px 0; z-index: -1; pointer-events: none; }
-.cover-grid::before, .cover-grid::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: linear-gradient(transparent, var(--line) 12%, var(--line) 85%, transparent); }
+/* Faint construction lines above the portrait; they stop at its top edge */
+.cover-grid { position: absolute; grid-row: auto / greet-start; inset: 72px 32px -6px; z-index: -1; pointer-events: none; }
+.cover-grid::before, .cover-grid::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: linear-gradient(transparent, var(--line) 92px); }
 .cover-grid::before { right: var(--portrait-w); }
 .cover-grid::after { right: 0; }
 
