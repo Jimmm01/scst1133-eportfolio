@@ -421,6 +421,8 @@ window.addEventListener("hashchange", () => {
 /* =====================================================================
    Artifact detail views: one reusable view for every artifact in data.js.
    The address of a view is  #work/<artifact id>  (for example #work/video).
+   An artifact with a "sessions" list shows an overview there, and each session has
+   its own view at  #work/<artifact id>/<session number>  (for example #work/talk/2).
    Browser back and forward, direct links and the saved scroll position all work.
    ===================================================================== */
 const section = (title, body) => (body ? `<section class="detail-section"><h4>${title}</h4>${body}</section>` : "");
@@ -430,26 +432,64 @@ const evidenceHTML = (list) => {
   return (media.length ? mediaGrid(media) : "") + (other.length ? docList(other) : "");
 };
 
-function sessionHTML(s, i) {
-  const who = [s.speaker, s.organisation].filter(has).join(", ");
+const sessionName = (s, i) => (has(s.title) ? s.title : "Session " + (i + 1));
+// "Session 2" is shown above the title only once the session has a real title of its own
+const sessionNo = (s, i) => (sessionName(s, i) === "Session " + (i + 1) ? "" : "Session " + (i + 1));
+const speakerLine = (s) => [s.speaker, s.organisation].filter(has).join(", ");
+
+// One block in the overview: the whole block links to the session's own view
+function sessionCard(a, s, i) {
+  const who = speakerLine(s), no = sessionNo(s, i);
   return `
-    <section class="session">
-      <p class="session-no">Session ${i + 1}</p>
-      <h5>${has(s.title) ? s.title : "Session " + (i + 1)}</h5>
+    <article class="session session-link">
+      ${no ? `<p class="session-no">${no}</p>` : ""}
+      <h5><a class="open" href="#work/${encodeURIComponent(a.id)}/${i + 1}">${sessionName(s, i)}</a></h5>
       ${who || has(s.date) ? `<p class="session-meta">${who ? `<span>${who}</span>` : ""}${has(s.date) ? `<span>${s.date}</span>` : ""}</p>` : ""}
       ${has(s.summary) ? `<p>${s.summary}</p>` : ""}
-      ${(s.points || []).length ? `<ul class="points">${s.points.map((p) => `<li>${p}</li>`).join("")}</ul>` : ""}
-      ${evidenceHTML(s.evidence || [])}
-      ${hasReflection(s.reflection) ? `<p class="qa-title">My reflection on this session</p>${qaList(s.reflection)}` : ""}
-    </section>`;
+      <p class="more" aria-hidden="true">View session</p>
+    </article>`;
+}
+
+// The parts every detail view shares: back links, small heading, title, meta line and body
+function viewHTML({ back, backLabel, cat, title, meta, body, empty }) {
+  const backLink = `<a class="detail-back" href="${back}">${backLabel}</a>`;
+  return `
+    ${backLink}
+    <p class="cat">${cat}</p>
+    <h3 class="detail-title" tabindex="-1">${title}</h3>
+    <div class="detail-meta">${meta}</div>
+    ${body || `<p class="ph">${empty}</p>`}
+    ${backLink}`;
+}
+const metaHTML = (a, date) => [a.semester, date].filter(has).map((x) => `<span>${x}</span>`).join("")
+  + (a.clo || []).map((n) => `<span class="clo">CLO${n}</span>`).join("");
+
+// The dedicated view of one session
+function sessionHTML(a, i) {
+  const s = a.sessions[i], no = sessionNo(s, i), who = speakerLine(s);
+  const about = has(s.description) ? s.description : s.summary;
+  return viewHTML({
+    back: "#work/" + encodeURIComponent(a.id),
+    backLabel: "Back to " + a.title,
+    cat: a.title + (no ? ", " + no : ""),
+    title: sessionName(s, i),
+    meta: metaHTML(a, s.date),
+    body: [
+      section("About this session", has(about) ? `<p>${about}</p>` : ""),
+      section("Speaker", who || has(s.speakerInfo)
+        ? `${who ? `<p><b>${who}</b></p>` : ""}${has(s.speakerInfo) ? `<p>${s.speakerInfo}</p>` : ""}` : ""),
+      section("Key points", (s.points || []).length ? `<ul class="points">${s.points.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""),
+      section("Evidence", evidenceHTML(s.evidence || [])),
+      section("My reflection on this session", hasReflection(s.reflection) ? qaList(s.reflection) : "")
+    ].join(""),
+    empty: "Details for this session are still being added."
+  });
 }
 
 function detailHTML(a) {
   const topics = (a.topics || []).map((n) => site.journey.find((t) => t.topic === n)).filter(Boolean);
   const outcomes = (a.clo || []).map((n) => site.summary.clo.find((c) => c.n === n)).filter(Boolean);
   const sessions = a.sessions || [];
-  const meta = [a.semester, a.date].filter(has).map((x) => `<span>${x}</span>`).join("")
-    + (a.clo || []).map((n) => `<span class="clo">CLO${n}</span>`).join("");
   const body = [
     section("About this artifact", has(a.description) ? `<p>${a.description}</p>` : ""),
     section("Background", has(a.background) ? `<p>${a.background}</p>` : ""),
@@ -459,16 +499,14 @@ function detailHTML(a) {
     section("Course learning outcomes", outcomes.length
       ? `<ul class="topic-list">${outcomes.map((c) => `<li><b>CLO${c.n} ${c.label}</b> ${c.statement}</li>`).join("")}</ul>` : ""),
     section("Evidence", evidenceHTML(a.evidence || [])),
-    sessions.length ? `<section class="detail-section"><h4>Sessions (${sessions.length})</h4>${sessions.map(sessionHTML).join("")}</section>` : "",
+    sessions.length ? `<section class="detail-section"><h4>Sessions (${sessions.length})</h4>${sessions.map((x, i) => sessionCard(a, x, i)).join("")}</section>` : "",
     section(sessions.length ? "Overall reflection" : "My reflection", hasReflection(a.reflection) ? qaList(a.reflection) : "")
   ].join("");
-  return `
-    <a class="detail-back" href="#work">Back to Selected work</a>
-    <p class="cat">${a.category}</p>
-    <h3 class="detail-title" tabindex="-1">${a.title}</h3>
-    <div class="detail-meta">${meta}</div>
-    ${body || `<p class="ph">Details for this artifact are still being added.</p>`}
-    <a class="detail-back" href="#work">Back to Selected work</a>`;
+  return viewHTML({
+    back: "#work", backLabel: "Back to Selected work",
+    cat: a.category, title: a.title, meta: metaHTML(a, a.date), body,
+    empty: "Details for this artifact are still being added."
+  });
 }
 
 // ----- Showing and hiding the view -----
@@ -477,54 +515,87 @@ workWrap.insertAdjacentHTML("beforeend", `<div class="work-detail" id="work-deta
 const detailEl = document.getElementById("work-detail");
 if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // this page restores its own position
 
-let openId = null, listY = null, enteredFromList = false, initialRoute = true;
 const jumpTo = (y) => window.scrollTo({ top: y, behavior: "instant" });
 const wrapTop = () => workWrap.getBoundingClientRect().top + window.scrollY - 88;
 
-function openDetail(a) {
-  if (openId === null) {
-    listY = initialRoute ? null : window.scrollY;      // remember where the list was
-    enteredFromList = !initialRoute;
-  }
-  openId = a.id;
-  detailEl.innerHTML = detailHTML(a);
+// Which view does the address ask for? null = the normal page; i = -1 = the artifact itself, 0 and up = a session
+function readRoute() {
+  const m = location.hash.match(/^#work\/([^/]+)(?:\/(\d+))?$/);
+  const a = m && site.artifacts.find((x) => x.id === decodeURIComponent(m[1]));
+  if (!a) return null;
+  const i = Number(m[2] || 0) - 1;
+  return { a, i: (a.sessions || [])[i] ? i : -1 };
+}
+
+// Every browser history entry gets a key, so Back and Forward can return to the exact scroll position.
+// "from" is the key of the entry it was opened from.
+const places = new Map();          // key -> { view, y }: what was on screen, and where, when that entry was left
+let view = null, entryKey = null, listY = null;
+function markEntry(from) {
+  const known = !!(history.state && history.state.key);
+  if (!known) history.replaceState({ key: Date.now() + "-" + Math.random(), from }, "");
+  entryKey = history.state.key;
+  return known;                    // true = the visitor came back to it with Back or Forward
+}
+
+function openView(next, place) {
+  const previous = view;
+  view = next;
+  detailEl.innerHTML = next.i >= 0 ? sessionHTML(next.a, next.i) : detailHTML(next.a);
   listParts.forEach((el) => { el.hidden = true; });
   detailEl.hidden = false;
   detailEl.classList.remove("enter"); void detailEl.offsetWidth; detailEl.classList.add("enter");
-  jumpTo(wrapTop());
-  detailEl.querySelector(".detail-title").focus({ preventScroll: true });
+  jumpTo(place ? place.y : wrapTop());
+  // Coming back from a session: focus its link in the overview. Otherwise focus the title.
+  const link = place && previous && previous.a === next.a && previous.i >= 0 && next.i < 0
+    ? detailEl.querySelectorAll(".session-link .open")[previous.i] : null;
+  (link || detailEl.querySelector(".detail-title")).focus({ preventScroll: true });
 }
 
-function closeDetail() {
-  const leaving = openId;
-  openId = null;
+function closeView(place) {
+  const leaving = view.a.id;
+  view = null;
   detailEl.hidden = true;
   detailEl.innerHTML = "";
   listParts.forEach((el) => { el.hidden = false; el.classList.remove("back-in"); void el.offsetWidth; el.classList.add("back-in"); });
   const hash = location.hash;
-  if (hash === "" || hash === "#work") {
-    jumpTo(listY !== null ? listY : wrapTop());          // back to exactly where the list was
+  if (place) {
+    jumpTo(place.y);                                     // Back: exactly where the list was
+  } else if (hash === "" || hash === "#work") {
+    jumpTo(listY !== null ? listY : wrapTop());
   } else {
     const target = document.getElementById(hash.slice(1));
     if (target) target.scrollIntoView({ behavior: "instant" });   // a menu or link was used: go where it points
   }
-  const card = leaving && document.getElementById("artifact-" + leaving);
+  const card = document.getElementById("artifact-" + leaving);
   if (card && card.querySelector(".open")) card.querySelector(".open").focus({ preventScroll: true });
 }
 
-function route() {
-  const m = location.hash.match(/^#work\/([^/]+)$/);
-  const id = m ? decodeURIComponent(m[1]) : null;
-  const a = id && site.artifacts.find((x) => x.id === id);
-  if (a) openDetail(a);
-  else if (openId !== null) closeDetail();
-}
-window.addEventListener("hashchange", route);
-route();                 // handles a direct link such as ...#work/video
-initialRoute = false;
+window.addEventListener("hashchange", () => {
+  const next = readRoute(), y = window.scrollY;
+  if (!view || next) places.set(entryKey, { view, y }); else places.delete(entryKey);
+  const returning = markEntry(entryKey);
+  const place = returning ? places.get(entryKey) : null;
+  if (next) {
+    if (!view && !returning) listY = y;                  // remember where the list was
+    openView(next, place && place.view ? place : null);
+  } else if (view) {
+    closeView(place && !place.view ? place : null);
+  }
+});
 
-// Back button: when the view was opened from the list, go back one step in the browser history
+markEntry(null);
+const firstView = readRoute();     // handles a direct link such as ...#work/video or ...#work/talk/2
+if (firstView) openView(firstView, null);
+
+// Back links: when the level above is also the previous step in the browser history, go back to it.
+// Otherwise (for example after a direct link) the link simply opens the level above.
 document.addEventListener("click", (e) => {
-  const back = e.target.closest && e.target.closest(".detail-back");
-  if (back && enteredFromList) { e.preventDefault(); history.back(); }
+  if (!view || !e.target.closest || !e.target.closest(".detail-back")) return;
+  const from = history.state && places.get(history.state.from);
+  if (!from) return;
+  const levelAbove = view.i >= 0
+    ? !!from.view && from.view.a === view.a && from.view.i < 0
+    : !from.view;
+  if (levelAbove) { e.preventDefault(); history.back(); }
 });

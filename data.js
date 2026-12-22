@@ -57,7 +57,7 @@ const site = {
     { topic: 7,  clo: 2, title: "Career Opportunities and Industry Talk",
       about: "", status: "", note: "", artifacts: [] },
     { topic: 9,  clo: 2, title: "Data Engineering Lifecycle",
-      about: "In progress", status: "", note: "", artifacts: [] },
+      about: "", status: "In progress", note: "", artifacts: [] },
     { topic: 10, clo: 3, title: "Data Acquisition",
       about: "", status: "", note: "", artifacts: [] },
     { topic: 11, clo: 3, title: "Industry Talk",
@@ -90,6 +90,18 @@ const site = {
                     { type: "link",  label: "Figma prototype", url: "https://..." }
                     Pictures and videos appear in a fixed 16:9 frame; everything else appears as a link.
        reflection:  your answers, in your own words (leave "" until you write them)
+       sessions:    optional, for work made of several events (see "Industry Talk"). The artifact
+                    keeps one card, and every session in the list gets its own page
+                    (#work/talk/1, #work/talk/2 ...). To add a session, copy one { ... } block.
+                    Empty fields are hidden. Each session has:
+                      title:        replace "Session 1" with the real title
+                      speaker, organisation, date
+                      speakerInfo:  1 to 2 sentences about the speaker
+                      summary:      one sentence, shown in the list of sessions
+                      description:  the full description, shown on the session's own page
+                      points:       key points, e.g. ["First point", "Second point"]
+                      evidence:     same format as evidence above
+                      reflection:   same six answers as above, for this session only
   */
   artifacts: [
     {
@@ -104,7 +116,24 @@ const site = {
       hint: "Add a poster, notes or report, the key lessons, and how they connect to data engineering practice.",
       description: "", topics: [7, 11], clo: [2, 3], role: "",
       semester: "Semester 1, 2026/2027", date: "", evidence: [],
-      reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" }
+      reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" },
+      sessions: [
+        {
+          title: "Session 1", speaker: "", organisation: "", date: "", speakerInfo: "",
+          summary: "", description: "", points: [], evidence: [],
+          reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" }
+        },
+        {
+          title: "Session 2", speaker: "", organisation: "", date: "", speakerInfo: "",
+          summary: "", description: "", points: [], evidence: [],
+          reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" }
+        },
+        {
+          title: "Session 3", speaker: "", organisation: "", date: "", speakerInfo: "",
+          summary: "", description: "", points: [], evidence: [],
+          reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" }
+        }
+      ]
     },
     {
       id: "visit", category: "Industry Visit", title: "Industry Visit",
