@@ -17,8 +17,8 @@ const site = {
     ],
 
     // Technical interests (these are interests, not proficiency levels)
-    skills: ["Python", "Java", "MATLAB", "SQL", "C++"],
-    interests: ["Data Engineering", "Data Science", "Artificial Intelligence", "Programming"],
+    skills: ["Python", "Java", "MATLAB", "SQL", "C++", "HTML", "CSS", "JavaScript"],
+    interests: ["Data Engineering", "Data Science", "AI/ML", "Programming"],
 
     // Short background list (kept brief so coursework stays the focus)
     background: [
