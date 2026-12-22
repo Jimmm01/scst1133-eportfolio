@@ -21,7 +21,7 @@ const site = {
     interests: ["Data Engineering", "Data Science", "AI/ML", "Big data", "Programming"],
 
     // "More About Me" link: paste the full address of your personal portfolio between the quotation marks,
-    // starting with https://. While this is empty, the words show on the page but cannot be clicked.
+    // starting with https://. While this is empty, the box shows on the page but does not open anything.
     moreAboutMe: "",
 
     // Short background list (kept brief so coursework stays the focus)

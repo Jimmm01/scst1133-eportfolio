@@ -22,7 +22,9 @@ document.getElementById("profile-bento").innerHTML = `
     <h3>Interests</h3>
     <ul class="chips">${chips(p.interests)}</ul>
   </article>
-  <a class="more-about"${p.moreAboutMe ? ` href="${p.moreAboutMe}" target="_blank" rel="noopener noreferrer"` : ""}>More About Me <span aria-hidden="true">→</span></a>
+  <a class="more-about"${p.moreAboutMe ? ` href="${p.moreAboutMe}" target="_blank" rel="noopener noreferrer"` : ""}>More About Me
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </a>
 `;
 
 // ----- B. Learning journey: vertical timeline -----
