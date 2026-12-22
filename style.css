@@ -417,13 +417,21 @@ html[data-theme="dark"] .social-btn:hover { box-shadow: 0 6px 16px rgba(0, 0, 0,
 .work-detail .media + .doc-list { margin-top: 16px; }
 .qa-list dt { margin-top: 18px; font: 600 .95rem "Space Grotesk", sans-serif; }
 .qa-list dt:first-child { margin-top: 0; }
-.qa-title { margin: 20px 0 10px; font: 600 1rem "Space Grotesk", sans-serif; color: var(--indigo); }
 
 /* Industry Talks: each session is its own block */
 .session { margin-top: 20px; padding: 28px; border: 1px solid var(--line); border-radius: 6px; }
 .session > * + * { margin-top: 12px; }
 .session-no { font: 600 .9rem "Space Grotesk", sans-serif; color: var(--indigo); }
 .session h5 { font: 600 1.25rem "Space Grotesk", sans-serif; }
+/* In the overview the whole block links to the session's own view (same behaviour as the cards) */
+.session-link { position: relative; transition: border-color .25s ease; }
+.session-link:hover { border-color: var(--indigo); }
+.session-link .open { color: inherit; text-decoration: none; }
+.session-link:hover .open { color: var(--indigo); }
+.session-link .open::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
+.session-link .open:focus-visible { outline: none; }
+.session-link .open:focus-visible::after { outline: 3px solid var(--indigo); outline-offset: 3px; }
+.session-link:hover .more { text-decoration: underline; }
 .session-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .92rem; color: var(--muted); }
 .part-head { padding-top: 12px; border-top: 1px solid var(--line); font-size: 1.05rem; }
 .part-head:first-child { padding-top: 0; border-top: 0; }
