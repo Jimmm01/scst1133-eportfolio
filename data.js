@@ -20,6 +20,10 @@ const site = {
     skills: ["Python", "Java", "MATLAB", "SQL", "C++", "HTML", "CSS", "JavaScript"],
     interests: ["Data Engineering", "Data Science", "AI/ML", "Big data", "Programming"],
 
+    // "More About Me" link: paste the full address of your personal portfolio between the quotation marks,
+    // starting with https://. While this is empty, the box shows on the page but does not open anything.
+    moreAboutMe: "",
+
     // Short background list (kept brief so coursework stays the focus)
     background: [
       "Kolej Matrikulasi Selangor, Physical Science Module: CGPA 4.00, Gen 4.00 Appreciation Award",

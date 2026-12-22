@@ -49,10 +49,14 @@ h3 { font-size: 1.05rem; }
   mask-image: radial-gradient(ellipse 48% 75% at 84% 42%, #000, transparent);
 }
 .cover-in {
-  --name: clamp(4.25rem, min(54svh - 304px, 15vw), 9rem);   /* size of the name; the portrait follows it */
-  --portrait-w: calc(var(--name) * 1.6);
+  --photo: clamp(4.25rem, min(54svh - 304px, 15vw), 9rem);   /* sets the size of the portrait */
+  --portrait-w: calc(var(--photo) * 1.6);
+  --portrait-h: calc(28px + var(--photo) * 1.762);
+  --name: min(6.5rem, 10.2vw, var(--photo) * .9);             /* size of the name, always on one line */
+  --above: calc(var(--photo) * .881 - var(--name) * .691 - 2px);   /* centres the name beside the portrait */
+  --below: calc(var(--photo) * 1.524 - var(--name) * .691 + 2px);  /* space left under the name, shared out below so the data line stays in place */
   position: relative; z-index: 0; display: grid; column-gap: 48px;
-  grid-template: "top top" auto ". ." 1fr "greet portrait" auto "name portrait" auto "head ." auto "lead ." auto "act ." auto "line line" auto / 1fr auto;
+  grid-template: "top top" auto ". ." 1fr "greet portrait" auto "name portrait" auto "full ." auto "head ." auto "lead ." auto "act ." auto "line line" auto / 1fr auto;
   min-height: min(100svh - var(--nav-h), 900px, 112vw); padding-top: 28px;
 }
 
@@ -66,14 +70,16 @@ h3 { font-size: 1.05rem; }
 .fc-logo { display: block; width: auto; height: auto; max-width: 220px; max-height: 56px; } /* limits only: keeps the logo's proportions */
 
 /* The text shares its rows with the cover, so the portrait can line up with the greeting and the name */
-.cover-text { grid-area: greet / 1 / act / 2; display: grid; grid-template-rows: subgrid; padding-bottom: 44px; }
-.greet { font: 500 1.35rem/1.3 "Space Grotesk", sans-serif; color: var(--muted); }
-h1 { margin: 6px 0 0 -.05em; font-size: var(--name); font-weight: 500; line-height: .92; letter-spacing: -.045em; }
-h1 .ln { display: block; overflow: hidden; padding: .06em .06em .04em; margin: -.06em -.06em -.04em; }
+.cover-text { grid-area: greet / 1 / act / 2; display: grid; grid-template-rows: subgrid; padding-bottom: calc(44px + var(--below) * .76); }
+.greet { margin-top: var(--above); font: 500 1.35rem/1.3 "Space Grotesk", sans-serif; color: var(--muted); }
+h1 { margin: 6px 0 0 -.05em; font-size: var(--name); font-weight: 500; line-height: .92; letter-spacing: -.045em; white-space: nowrap; }
+h1 .ln { display: inline-block; vertical-align: top; overflow: hidden; padding: .06em .06em .04em; margin: -.06em -.06em -.04em; }
 h1 .ln > span { display: block; }
-.headline { margin-top: 22px; max-width: 24em; font: 500 1.3rem/1.35 "Space Grotesk", sans-serif; text-wrap: balance; }
+/* The rest of the full name: same colour, under half the size and a lighter weight, so the name above still leads */
+.fullname { margin: 4px 0 0 -.03em; font: 400 calc(var(--name) * .44)/1.05 "Space Grotesk", sans-serif; letter-spacing: -.035em; color: var(--ink); white-space: nowrap; }
+.headline { margin-top: calc(22px + var(--below) * .12); max-width: 24em; font: 500 1.3rem/1.35 "Space Grotesk", sans-serif; text-wrap: balance; }
 .lead { margin-top: 12px; max-width: min(54ch, 72.8vw - 112px); color: var(--muted); }
-.actions { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.actions { margin-top: calc(26px + var(--below) * .12); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
 .btn { display: inline-flex; align-items: center; gap: 12px; padding: 14px 24px; font-weight: 600; color: var(--paper); background: var(--indigo); border-radius: 4px; text-decoration: none; }
 .btn:hover { background: var(--ink); }
 .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
@@ -93,7 +99,7 @@ html[data-theme="dark"] .social-link.github svg { fill: #FFFFFF; }
    and the panel is pure white behind the face, so the face itself keeps its original colours. */
 .portrait {
   grid-area: portrait; position: relative; isolation: isolate; overflow: hidden;
-  width: var(--portrait-w); margin: 6px 0 calc(var(--name) * .118); display: grid; place-items: center;   /* from the top of the greeting to the foot of the name */
+  width: var(--portrait-w); height: var(--portrait-h); margin: 6px 0 calc(var(--portrait-h) * -1); display: grid; place-items: center;   /* the negative margin keeps it from stretching the text rows */
   background: radial-gradient(ellipse 62% 56% at 48% 42%, #fff 58%, var(--panel, #EAE5DB) 130%);
   font: 500 3.5rem "Space Grotesk", sans-serif; color: #5C6070;
 }
@@ -114,27 +120,34 @@ html[data-theme="dark"] .social-link.github svg { fill: #FFFFFF; }
 .pipeline span:nth-of-type(3) { right: 0; }
 
 /* Short laptop screens: tighter spacing, so the whole cover stays in view */
-@media (min-width: 701px) and (max-height: 720px) {
+@media (min-width: 701px) and (max-height: 900px) {
   .cover-in { padding-top: 16px; }
   .cover-top { margin-bottom: 12px; }
-  .cover-text { padding-bottom: 28px; }
+  .cover-text { padding-bottom: calc(28px + var(--below) * .76); }
+  .headline { margin-top: calc(16px + var(--below) * .12); }
+  .actions { margin-top: calc(16px + var(--below) * .12); }
 }
 
-/* Wide but short screens: the name goes on one line, so it can stay large */
+/* Wide but short screens: a slightly shorter portrait */
 @media (min-width: 1000px) and (max-height: 720px) {
-  .cover-in { --name: clamp(5rem, 17svh, 7.5rem); }
-  h1 { white-space: nowrap; }
-  .portrait { grid-row: greet / head; margin-bottom: 6px; }
-  h1 .ln { display: inline-block; vertical-align: top; }
+  .cover-in {
+    --photo: clamp(5rem, 17svh, 7.5rem);
+    --portrait-h: calc(var(--portrait-w) * 8 / 7);
+    --above: calc(var(--photo) * .72 - var(--name) * .691);
+    --below: calc(var(--photo) * .725 - var(--name) * .691);
+  }
 }
 
 /* Phones: the portrait beside the name, then the data line running down beside the buttons */
 @media (max-width: 700px) {
   .cover { margin-bottom: 56px; }
   .cover-in {
-    --name: clamp(3.5rem, min(23vw, 11svh), 7rem);
-    --portrait-w: min(100vw - 52px - var(--name) * 2.64, var(--name) * 1.5);
-    grid-template: "top top" auto "greet portrait" auto "name portrait" auto "head head" auto "line line" clamp(170px, min(100svh - 560px, 56vw), 230px) "lead lead" auto / 1fr auto;
+    --photo: clamp(3.5rem, min(23vw, 11svh), 7rem);
+    --portrait-w: min(100vw - 52px - var(--photo) * 2.64, var(--photo) * 1.5);
+    --portrait-h: calc(20px + var(--photo) * 1.762);
+    --name: min(4.5rem, (100vw - 56px - var(--portrait-w)) / 4.9);   /* as wide as the space beside the portrait */
+    --above: calc(var(--photo) * .881 - var(--name) * .733);
+    grid-template: "top top" auto "greet portrait" auto "name portrait" auto "full portrait" auto "head head" auto "line line" clamp(170px, min(100svh - 560px, 56vw), 230px) "lead lead" auto / 1fr auto;
     column-gap: 0; min-height: 0; padding-top: 16px;
   }
   .cover-grid { display: none; }
@@ -142,6 +155,7 @@ html[data-theme="dark"] .social-link.github svg { fill: #FFFFFF; }
   .cover-text { display: contents; }
   .greet { grid-area: greet; font-size: 1.15rem; }
   h1 { grid-area: name; margin-top: 2px; }
+  .fullname { grid-area: full; margin: 6px 0 calc(var(--photo) - var(--name) * .733 - 6px) -.03em; font-size: calc(var(--name) * .52); }
   .headline { grid-area: head; margin: 14px 0 20px; font-size: 1.15rem; }
   .actions { grid-area: line; align-self: center; z-index: 1; margin: 0 0 0 108px; gap: 6px 24px; }   /* beside the data line */
   .lead { grid-area: lead; margin-top: 20px; max-width: 54ch; }
@@ -174,19 +188,20 @@ html[data-theme="dark"] .social-link.github svg { fill: #FFFFFF; }
 @keyframes draw-line   { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes draw-down   { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .cover { --soft: cubic-bezier(.33, 0, .2, 1); }
-html:not(.cover-static) .cover :where(.cover-grid, .cover-top, .greet, h1 .ln > span, .headline, .lead, .actions, .portrait, .portrait img, .pipeline i, .pipeline span) {
+html:not(.cover-static) .cover :where(.cover-grid, .cover-top, .greet, h1 .ln > span, .fullname, .headline, .lead, .actions, .portrait, .portrait img, .pipeline i, .pipeline span) {
   animation: fade .7s var(--t, 0s) var(--soft) backwards;
 }
 html:not(.cover-static) .cover::before { animation: canvas-in 1.1s var(--soft) backwards; }
 html:not(.cover-static) .cover h1 .ln > span { animation-name: name-up; animation-duration: 1s; --t: .75s; }
 html:not(.cover-static) .cover h1 .ln + .ln > span { --t: .95s; }
-html:not(.cover-static) .cover :is(.greet, .headline, .lead, .actions) { animation-name: rise; }
+html:not(.cover-static) .cover :is(.greet, .fullname, .headline, .lead, .actions) { animation-name: rise; }
 html:not(.cover-static) .cover .portrait { animation-name: portrait-in; animation-duration: 1s; --t: 2s; }
 html:not(.cover-static) .cover .portrait img { animation-name: settle; animation-duration: 1.4s; --t: 2s; }
 html:not(.cover-static) .cover .pipeline i { animation-name: gather; animation-duration: 1.1s; --t: 2.25s; }
 html:not(.cover-static) .cover .pipeline::before { animation: draw-line .8s 2.5s var(--soft) backwards; }
 .cover .cover-top { --t: .2s; }
 .cover .greet { --t: .4s; }
+.cover .fullname { --t: 1.25s; }
 .cover .headline { --t: 1.55s; }
 .cover .lead { --t: 1.8s; }
 .cover .cover-grid { --t: 2.1s; }
@@ -225,6 +240,23 @@ html.cover-wait .cover::before, html.cover-wait .cover *, html.cover-wait .cover
 .t-background li { padding: 8px 0; border-top: 1px solid var(--line); font-size: .95rem; }
 .t-background li:first-child { border-top: 0; padding-top: 0; }
 .t-skills, .t-interests { grid-column: span 3; }
+/* "More About Me": a highlighted card that leads to the personal portfolio. Its address is set in data.js */
+.more-about {
+  grid-column: 1 / -1; justify-self: center; margin-top: 24px;
+  display: inline-flex; align-items: center; gap: 20px; padding: 16px 18px 16px 30px;
+  font: 500 1.3rem/1.3 "Space Grotesk", sans-serif; color: var(--ink); text-decoration: none;
+  background: linear-gradient(120deg, rgba(47, 63, 181, .05), rgba(47, 63, 181, .14)); border: 1px solid rgba(47, 63, 181, .35); border-radius: 6px;
+  box-shadow: 0 10px 28px -14px rgba(47, 63, 181, .45);
+  transition: transform .35s cubic-bezier(.16, 1, .3, 1), border-color .25s ease, box-shadow .35s ease;
+}
+.more-about svg { width: 42px; height: 42px; padding: 11px; flex: none; border-radius: 4px; background: var(--indigo); fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.more-about path { transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
+html[data-theme="dark"] .more-about { background: linear-gradient(120deg, rgba(154, 166, 255, .07), rgba(154, 166, 255, .18)); border-color: rgba(154, 166, 255, .4); box-shadow: 0 10px 28px -14px rgba(0, 0, 0, .8); }
+.more-about:focus-visible, html[data-theme="dark"] .more-about:focus-visible { border-color: var(--indigo); }
+@media (hover: hover) {
+  .more-about:hover, html[data-theme="dark"] .more-about:hover { transform: translateY(-3px); border-color: var(--indigo); box-shadow: 0 18px 36px -16px rgba(47, 63, 181, .6); }
+  .more-about:hover path { transform: translateX(3px); }
+}
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: .9rem; }
 
