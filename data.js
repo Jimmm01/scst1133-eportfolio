@@ -126,7 +126,7 @@ const site = {
       reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" },
       sessions: [
         {
-          title: "Session 1", speaker: "", organisation: "", date: "", speakerInfo: "",
+          title: "Session 1", speaker: "Dr Zahari Othman", organisation: "Center for Teaching Thinking & Innovation (CenT-TI)", date: "3/11/2026", speakerInfo: "",
           summary: "", description: "", points: [], evidence: [],
           reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" }
         },
