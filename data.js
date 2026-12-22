@@ -125,10 +125,37 @@ const site = {
       ],
       reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" },
       sessions: [
-        {
-          title: "Session 1", speaker: "Dr Zahari Othman", organisation: "Center for Teaching Thinking & Innovation (CenT-TI)", date: "3/11/2026", speakerInfo: "",
-          summary: "", description: "", points: [], evidence: [],
-          reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" }
+        
+          {
+            title: "Session 1: Creative Thinking",
+            speaker: "Dr Zahari Othman",
+            organisation: "Centre for Teaching Thinking & Innovation (CenT-TI)",
+            date: "3/11/2026",
+
+            speakerInfo: "Director of the Centre for Teaching Thinking & Innovation (CenT-TI). He was also previously a Fellow at the Institute of Mathematical Sciences, University of Malaya (UM).",
+
+            summary: "An insightful session on creative thinking and its role in developing innovative ideas, approaching challenges and improving problem-solving skills.",
+
+            description: "The session explored the importance of creative thinking in identifying problems, looking at situations from different perspectives and developing possible solutions. It highlighted how creativity and critical thinking can be applied in academic learning and professional environments.",
+
+            points: [
+                      "Understanding the importance of creative thinking in everyday situations.",
+                      "Exploring problems from different perspectives.",
+                      "Developing new ideas and alternative approaches to problem-solving.",
+                      "Applying creativity and critical thinking when facing challenges."
+                    ],
+
+           evidence: [],
+
+           reflection: {
+                   created: "",
+                   learned: "I learned that creative thinking involves looking beyond the usual approach and considering different ways to solve a problem. It also reminded me that developing new ideas requires curiosity and an open mind.",
+                   challenge: "",
+                   solved: "",
+                   clo: "",
+                   improve: ""
+            }
+
         },
         {
           title: "Session 2", speaker: "", organisation: "", date: "", speakerInfo: "",
