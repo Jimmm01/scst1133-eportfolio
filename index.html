@@ -56,15 +56,17 @@
     })();
   </script>
   <script>
-    /* COVER OPENING: plays once per visit. It is skipped when the page is opened on another section
-       (for example #work/talk), and it waits up to half a second for the heading font. */
+    /* COVER OPENING: plays every time the cover is loaded. It is skipped when the page is opened on another
+       section (for example #work/talk). It waits until the tab is on screen, and up to 0.6 s for the heading font. */
     (function () {
-      var root = document.documentElement, seen = false;
-      try { seen = sessionStorage.getItem("cover-seen") === "1"; sessionStorage.setItem("cover-seen", "1"); } catch (e) { /* storage blocked */ }
-      if (seen || (location.hash && location.hash !== "#profile")) { root.classList.add("cover-static"); return; }
+      var root = document.documentElement;
+      if (location.hash && location.hash !== "#profile") { root.classList.add("cover-static"); return; }
       root.classList.add("cover-wait");
-      function start() { root.classList.remove("cover-wait"); }
-      setTimeout(start, 500);
+      function start() {
+        if (document.hidden) { document.addEventListener("visibilitychange", start, { once: true }); return; }
+        root.classList.remove("cover-wait");
+      }
+      setTimeout(start, 600);
       document.addEventListener("DOMContentLoaded", function () {
         if (document.fonts && document.fonts.load) document.fonts.load('500 1em "Space Grotesk"').then(start, start); else start();
       });
@@ -73,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261223">
+  <link rel="stylesheet" href="style.css?v=20261224">
 </head>
 <body>
 
@@ -203,6 +205,6 @@
   </footer>
 
   <script src="data.js?v=20261222"></script>
-  <script src="script.js?v=20261223"></script>
+  <script src="script.js?v=20261224"></script>
 </body>
 </html>
