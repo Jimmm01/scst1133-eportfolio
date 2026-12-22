@@ -599,3 +599,20 @@ document.addEventListener("click", (e) => {
     : !from.view;
   if (levelAbove) { e.preventDefault(); history.back(); }
 });
+
+
+/* =====================================================================
+   Cover opening: the animation itself is in style.css. The first scroll, click, touch
+   or key press hurries it to its end, so a visitor never has to wait for it.
+   ===================================================================== */
+const hurry = () => {
+  hurryOn.forEach((type) => window.removeEventListener(type, hurry, true));
+  const cover = document.querySelector(".cover");
+  document.documentElement.classList.remove("cover-wait");
+  if (!cover.getAnimations) return;
+  cover.getAnimations({ subtree: true })
+    .filter((a) => a.timeline === document.timeline)       // not the scroll-linked fade
+    .forEach((a) => a.updatePlaybackRate(8));
+};
+const hurryOn = ["wheel", "touchstart", "pointerdown", "keydown"];
+hurryOn.forEach((type) => window.addEventListener(type, hurry, { capture: true, passive: true }));
