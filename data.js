@@ -22,10 +22,10 @@ const site = {
 
     // Short background list (kept brief so coursework stays the focus)
     background: [
-      "SPM 2024: 9As",
       "Kolej Matrikulasi Selangor, Physical Science Module: CGPA 4.00, Gen 4.00 Appreciation Award",
-      "MATEX Olympiad Bronze Medal (2023) and school academic awards",
-      "STEM Club President, Student Representative Committee Secretary"
+      "SPM 2024: 9As",
+      "Matlab Hackathon UTM 2026, MATEX Olympiad Bronze Medal 2023",
+      "Secretary, Information and Publication Bureau Student Representative Council, Selangor Matriculation College"
     ]
   },
 
