@@ -158,9 +158,40 @@ const site = {
 
         },
         {
-          title: "Session 2", speaker: "", organisation: "", date: "", speakerInfo: "",
-          summary: "", description: "", points: [], evidence: [],
-          reflection: { created: "", learned: "", challenge: "", solved: "", clo: "", improve: "" }
+                   title: "Session 2: Case Study – ORTECH",
+                   speaker: "Muhammad Haziq Norazmi",
+                   organisation: "OR Technologies Sdn. Bhd. (ORTECH)",
+                   date: "24/11/2026",
+
+                   speakerInfo: "Manager of Analytics Engineering at OR Technologies Sdn. Bhd. (ORTECH).",
+
+                   summary: "An industry talk exploring how a data engineering project is managed from the initial client discussion to the final delivery through a real-world case study.",
+
+                   description: "The session introduced the process of managing an analytics engineering project using eight main stages. Through the Project Retail360 case study, the speaker explained how a team understands client requirements, plans project activities, develops solutions, validates the results and completes the project. The talk also highlighted the importance of project management, communication, teamwork and meeting client expectations.",
+
+                   points: [
+                         "Engage – Understand the client's needs and initial business problems.",
+                         "Award – Secure the project and establish the agreement.",
+                         "Kickoff – Begin the project by aligning the team and client.",
+                         "Discover – Gather information and understand the requirements.",
+                         "Plan – Organise project activities, timelines and deliverables.",
+                         "Build – Develop the proposed data or analytics solution.",
+                         "Validate – Test the solution and ensure it meets the requirements.",
+                         "Close – Complete the project, obtain client acceptance and hand over the deliverables.",
+                         "Understand the importance of project management, communication and progress monitoring.",
+                         "Learn how Agile practices can support project coordination and development."
+                   ],
+
+                   evidence: [],
+
+                   reflection: {
+                         created: "",
+                         learned: "I learned that a successful data engineering project requires more than technical skills. Understanding client requirements, planning tasks, communicating with team members and managing project progress are equally important.",
+                         challenge: "",
+                         solved: "",
+                         clo: "CLO2 – Understanding how industry practices and project processes contribute to the development and delivery of data engineering solutions.",
+                         improve: ""
+                   }
         },
         {
           title: "Session 3", speaker: "", organisation: "", date: "", speakerInfo: "",
